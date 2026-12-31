@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your Catalog account | NUWE STUDIOS</title>
+<link rel="icon" href="/assets/catalog.webp">
+<link rel="stylesheet" href="/assets/site.css">
+<style>
+.acct{max-width:460px}
+.acct img{width:72px;height:72px;border-radius:17px;margin-top:20px}
+.acct label{display:block;font-weight:600;margin:18px 0 6px}
+.acct input{width:100%;min-height:50px;padding:0 14px;border:1px solid var(--soft);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.acct button{width:100%;min-height:50px;margin-top:20px;border:0;border-radius:12px;background:#ffd205;color:#15171c;font:inherit;font-weight:700;cursor:pointer}
+.acct button:disabled{opacity:.6}
+.acct input:focus-visible,.acct button:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.acct .err{margin:14px 0 0;color:#c62828;font-weight:600}
+@media (prefers-color-scheme:dark){.acct .err{color:#ff9a92}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><a class="name" href="/">Nuwe Studios</a><nav aria-label="Main"><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/legal/">Terms</a></nav></div></header>
+<main class="in doc acct">
+<img src="/assets/catalog.webp" alt="" width="72" height="72">
+<h1 id="t">Your Catalog account</h1>
+<p id="p">Open the Catalog app on your phone to log in or sign up.</p>
+<form id="f" hidden>
+  <label for="a">New password</label>
+  <input id="a" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="b">Type it again</label>
+  <input id="b" type="password" autocomplete="new-password" minlength="8" required>
+  <p class="err" id="e" role="alert" hidden></p>
+  <button id="g">Save new password</button>
+</form>
+</main>
+<footer class="end"><div class="in"><p>&copy; 2026 NUWE STUDIOS</p><p><a href="mailto:contactnuwe@gmail.com">contactnuwe@gmail.com</a></p></div></footer>
+<script>
+/* The links in Catalog's emails end here. The pass in the address is used once and taken out of the address bar right away. */
+(function () {
+  var URL0 = 'https://hbzokzjfhzrrirnbkojo.supabase.co', KEY = 'sb_publishable_6exM7pXgdLY5s-cbQN2T0A_9p54_ye6';
+  var q = new URLSearchParams(location.hash.slice(1)), pass = q.get('access_token'), type = q.get('type'), $ = function (i) { return document.getElementById(i); };
+  function say(t, p) { $('t').textContent = t; $('p').textContent = p; }
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  if (q.get('error') || q.get('error_code')) { say('This link doesn’t work anymore', 'Links only work once and for a short time. Go back to the Catalog app and ask for a new email. If you already confirmed your email, just log in.'); return; }
+  if (!pass) return;
+  if (type !== 'recovery') { say('Your email is confirmed', 'You’re all set. Go back to the Catalog app to start.'); return; }
+  say('Make a new password', 'Use at least 8 characters.'); $('f').hidden = false;
+  function err(m) { $('e').textContent = m; $('e').hidden = !m; }
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault(); err('');
+    if ($('a').value.length < 8) { err('Use at least 8 characters.'); return; }
+    if ($('a').value !== $('b').value) { err('The two passwords don’t match.'); return; }
+    $('g').disabled = true;
+    fetch(URL0 + '/auth/v1/user', {method: 'PUT', headers: {apikey: KEY, Authorization: 'Bearer ' + pass, 'Content-Type': 'application/json'}, body: JSON.stringify({password: $('a').value})}).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        $('g').disabled = false;
+        if (r.ok) { $('f').remove(); say('Your password is changed', 'Go back to the Catalog app and log in with your new password.'); return; }
+        var c = d.error_code || '';
+        err(c === 'same_password' ? 'That’s your old password. Pick a new one.' : c === 'weak_password' ? 'That password is too easy to guess. Try a longer one.' : r.status === 401 || r.status === 403 ? 'This link ran out. Ask for a new email in the Catalog app.' : 'Something went wrong. Try again in a minute.');
+      });
+    }).catch(function () { $('g').disabled = false; err('No internet connection. Try again.'); });
+  });
+})();
+</script>
+</body>
+</html>
